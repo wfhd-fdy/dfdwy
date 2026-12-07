@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@property --tod {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 3;
+}
+@property --drift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --lake {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --wet {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --horizon {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 62%;
+}
+@property --rough {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --cloudiness {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --forest {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --flock {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --aurora {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --orb-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --orb-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 30%;
+}
+@property --phase {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.4;
+}
+@property --tilt {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --serial {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --hour {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 19;
+}
+@property --minute {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --base {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 70%;
+}
+@property --amp {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 10%;
+}
+@property --grit {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0.5%;
+}
+@property --sharp {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+@property --f1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 5;
+}
+@property --f2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 12;
+}
+@property --f3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 28;
+}
+@property --p1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --own {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #101420;
+    color: #f4f1ea;
+  }
+}
+
+.scene {
+  --ease-air: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --orb-size: clamp(46px, 8.5vmin, 96px);
+  --aurora-ray: clamp(10px, 2.4vmin, 26px);
+  --stroke-wing: 1.5px;
+  --ripple-gap: 1.4vmin;
+  --ripple-gap-long: 2.3vmin;
+  --ripple-line: 1px;
+  --plate-inset: clamp(16px, 3vmin, 36px);
+  --plate-size: clamp(14px, 1.85vmin, 19px);
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scene > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Galactic band */
+.sky-galactic {
+  position: absolute;
+  inset: -40%;
+  filter: url(#dust) blur(2.5vmin);
+  mix-blend-mode: screen;
+}
+
+/* Stars */
+@keyframes twinkle {
+  to {
+    opacity: 0.12;
+  }
+}
+
+.star-dot {
+  animation: twinkle var(--twinkle-dur, 4.5s) var(--twinkle-delay, 0s)
+    var(--ease-air) infinite alternate;
+}
+
+/* Aurora curtains */
+@keyframes sway {
+  to {
+    transform: translate3d(var(--sway-x, 4vmin), var(--sway-y, 0.8vmin), 0)
+      skewX(var(--aurora-skew, 0deg)) rotate(var(--aurora-rot, 0deg));
+    opacity: 0.2;
+  }
+}
+
+.aurora-curtain {
+  border-radius: 50% 50% 40% 40% / 30% 30% 70% 70%;
+  -webkit-mask-image: repeating-linear-gradient(
+      90deg,
+      black 0,
+      rgba(0, 0, 0, 0.45) var(--aurora-ray),
+      black calc(var(--aurora-ray) * 2.4)
+    ),
+    linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
+  mask-image: repeating-linear-gradient(
+      90deg,
+      black 0,
+      rgba(0, 0, 0, 0.45) var(--aurora-ray),
+      black calc(var(--aurora-ray) * 2.4)
+    ),
+    linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+  animation: sway var(--sway-dur, 18s) var(--sway-delay, 0s) var(--ease-air)
+    infinite alternate;
+}
+
+/* Clouds */
+@keyframes voyage {
+  to {
+    transform: translate3d(var(--voyage-x, 18vw), 0, 0);
+  }
+}
+
+.cloud-puff {
+  animation: voyage var(--voyage-dur, 200s) var(--voyage-delay, 0s) linear
+    infinite alternate;
+}
+
+/* Birds */
+@keyframes glide {
+  to {
+    transform: translate3d(18vw, -4vh, 0);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scale(1, -0.5);
+  }
+}
+
+.birds-flock {
+  animation: glide var(--glide-dur, 65s) linear infinite;
+}
+
+.bird-wing {
+  animation: flap var(--flap-dur, 0.85s) var(--flap-delay, 0s) var(--ease-air)
+    infinite alternate;
+}
+
+.bird-wing::before,
+.bird-wing::after {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  border-top: var(--stroke-wing) solid currentColor;
+  border-radius: 50% 50% 0 0;
+  content: "";
+}
+
+.bird-wing::before {
+  left: 0;
+}
+
+.bird-wing::after {
+  right: 0;
+}
+
+/* Water shimmer & ripples */
+@keyframes glitter {
+  to {
+    -webkit-mask-position: 0 1.1vmin;
+    mask-position: 0 1.1vmin;
+  }
+}
+
+.water-glitter {
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 0.3vmin,
+    transparent 0.3vmin 1.1vmin
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 0.3vmin,
+    transparent 0.3vmin 1.1vmin
+  );
+  mix-blend-mode: screen;
+  animation: glitter 3s linear infinite;
+}
+
+/* Grain */
+.grain-layer {
+  opacity: 0.085;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-dot,
+  .aurora-curtain,
+  .cloud-puff,
+  .birds-flock,
+  .bird-wing,
+  .water-glitter {
+    animation: none;
+  }
+}
